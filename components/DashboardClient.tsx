@@ -12,49 +12,91 @@ type DraftUpdate = {
   date: string;
 };
 
-const STORAGE_KEY = "signalbrief_updates";
+const STORAGE_KEY = "signalbrief_updates_v2";
 
 const seedUpdates: CompetitorUpdate[] = [
   {
     id: "seed-1",
-    company: "Northstar Analytics",
-    title: "AI forecasting module launched for enterprise accounts",
-    sourceUrl: "https://example.com/northstar-ai-forecasting",
+    company: "OpenAI",
+    title: "Enterprise controls expand around team knowledge workflows",
+    sourceUrl: "https://example.com/openai-enterprise-controls",
     rawUpdateText:
-      "Northstar Analytics launched an AI forecasting module for enterprise customers, positioning it as a faster way for revenue teams to detect pipeline risk and rebalance plans.",
+      "OpenAI previewed deeper enterprise controls for shared team knowledge, admin visibility, and governed AI workflows. The update positions ChatGPT as a default workspace layer rather than a standalone assistant.",
     date: "2026-04-22",
     analysis: {
-      category: "Product launch",
+      category: "Product and roadmap",
       one_sentence_summary:
-        "Northstar Analytics launched an AI forecasting module for enterprise customers.",
+        "OpenAI is positioning ChatGPT as a governed enterprise workspace layer, not only a general-purpose assistant.",
       strategic_implication:
-        "The feature may raise expectations for predictive workflows in enterprise business intelligence evaluations.",
+        "This raises the bar for enterprise AI tooling because buyers may expect admin controls, knowledge access, and workflow governance in the same product surface.",
       threat_level: "high",
       recommended_follow_up:
-        "Review enterprise sales objections and compare roadmap messaging against Northstar's forecasting claims.",
+        "Review enterprise messaging and sales objections around governance, knowledge access, and deployment readiness.",
       why_it_matters:
-        "Predictive analytics can influence buying criteria when executives want faster planning cycles."
+        "Business buyers often standardize around tools that combine productivity gains with controls IT and legal teams can approve."
     }
   },
   {
     id: "seed-2",
-    company: "Atlas BI",
-    title: "CRM marketplace integration announced",
-    sourceUrl: "https://example.com/atlas-crm-marketplace",
+    company: "Anthropic",
+    title: "Claude team offering emphasizes secure knowledge work",
+    sourceUrl: "https://example.com/anthropic-team-knowledge",
     rawUpdateText:
-      "Atlas BI announced a marketplace integration with a major CRM provider to help sales operations teams sync customer health and account expansion signals.",
+      "Anthropic highlighted Claude for team knowledge work, secure collaboration, and higher-trust enterprise deployments. The messaging focuses on reliability, safety, and internal document workflows.",
     date: "2026-04-18",
     analysis: {
-      category: "Partnership",
+      category: "Go-to-market",
       one_sentence_summary:
-        "Atlas BI announced a CRM marketplace integration for sales operations teams.",
+        "Anthropic is sharpening Claude's enterprise message around secure team knowledge work.",
       strategic_implication:
-        "Distribution through an existing CRM marketplace could increase product discovery among target accounts.",
+        "The positioning may resonate with risk-sensitive buyers who want AI adoption without sacrificing governance or trust.",
+      threat_level: "high",
+      recommended_follow_up:
+        "Compare trust, compliance, and internal-knowledge messaging against customer evaluation criteria.",
+      why_it_matters:
+        "Enterprise AI buying decisions are increasingly shaped by governance confidence, not only model performance."
+    }
+  },
+  {
+    id: "seed-3",
+    company: "Perplexity",
+    title: "Search experience moves closer to shopping and decision support",
+    sourceUrl: "https://example.com/perplexity-commerce",
+    rawUpdateText:
+      "Perplexity expanded its AI search experience toward shopping recommendations, source-backed answers, and decision support moments. The update suggests a push beyond research into higher-intent customer journeys.",
+    date: "2026-04-15",
+    analysis: {
+      category: "Distribution and partnerships",
+      one_sentence_summary:
+        "Perplexity is extending AI search into higher-intent decision and commerce workflows.",
+      strategic_implication:
+        "The move could change where customers begin research, compare options, and form brand preferences before reaching vendor-owned channels.",
       threat_level: "medium",
       recommended_follow_up:
-        "Monitor install counts, partner co-marketing, and customer reviews over the next month.",
+        "Monitor referral patterns, sponsored-result language, and whether source-backed AI search changes discovery behavior.",
       why_it_matters:
-        "Channel partnerships can shift awareness and lower adoption friction without major product changes."
+        "If AI search owns early decision moments, traditional SEO and content strategies may lose influence."
+    }
+  },
+  {
+    id: "seed-4",
+    company: "Mistral AI",
+    title: "Open model strategy targets regulated European buyers",
+    sourceUrl: "https://example.com/mistral-open-model-enterprise",
+    rawUpdateText:
+      "Mistral AI continued to emphasize open models, deployment flexibility, and European enterprise requirements. The message targets organizations that want AI capability with more control over hosting and data residency.",
+    date: "2026-04-10",
+    analysis: {
+      category: "Go-to-market",
+      one_sentence_summary:
+        "Mistral AI is using open deployment flexibility to appeal to regulated European enterprise buyers.",
+      strategic_implication:
+        "This could create a differentiated path for customers that prioritize data residency, procurement flexibility, and control over proprietary platforms.",
+      threat_level: "medium",
+      recommended_follow_up:
+        "Assess whether regulated-market messaging needs stronger proof points around deployment options and data controls.",
+      why_it_matters:
+        "Regional compliance and deployment flexibility can become decisive buying criteria even when model capability is comparable."
     }
   }
 ];
@@ -110,6 +152,12 @@ export default function DashboardClient() {
     () => updates.find((update) => update.id === selectedId) ?? updates[0],
     [selectedId, updates]
   );
+  const highThreatCount = updates.filter((update) => update.analysis.threat_level === "high").length;
+  const latestDate = updates
+    .map((update) => update.date)
+    .sort()
+    .at(-1);
+  const categoriesTracked = new Set(updates.map((update) => update.analysis.category)).size;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -153,7 +201,7 @@ export default function DashboardClient() {
   }
 
   return (
-    <main className="min-h-screen bg-[#fbfcfb] text-ink">
+    <main className="min-h-screen bg-[#f7f9f8] text-ink">
       <div className="grid min-h-screen lg:grid-cols-[244px_1fr]">
         <aside className="border-r border-line bg-white px-5 py-6">
           <Link href="/" className="text-xl font-semibold tracking-tight">
@@ -168,16 +216,25 @@ export default function DashboardClient() {
             </Link>
           </nav>
           <div className="mt-10 border-t border-line pt-5 text-sm leading-6 text-muted">
-            Portfolio MVP for business insights workflows, competitive monitoring, and AI-assisted synthesis.
+            Internal strategy workspace for turning AI market signals into executive-ready briefs.
+          </div>
+          <div className="mt-8 rounded-lg border border-line bg-panel p-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Demo scope</p>
+            <p className="mt-2 text-sm leading-6 text-ink">
+              Sample AI-company updates are illustrative portfolio data.
+            </p>
           </div>
         </aside>
 
         <section className="px-5 py-6 md:px-8">
           <header className="flex flex-col justify-between gap-4 border-b border-line pb-6 md:flex-row md:items-end">
             <div>
-              <h1 className="text-3xl font-semibold tracking-tight">Competitive intelligence dashboard</h1>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal">
+                Strategy intelligence
+              </p>
+              <h1 className="mt-2 text-3xl font-semibold tracking-tight">Competitive intelligence dashboard</h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-                Capture competitor activity, structure the implication, and generate an executive-ready weekly view.
+                Capture AI-company market activity, classify the business impact, and generate an executive-ready weekly view.
               </p>
             </div>
             <button
@@ -190,12 +247,23 @@ export default function DashboardClient() {
             </button>
           </header>
 
-          <div className="grid gap-6 py-6 xl:grid-cols-[minmax(0,1.25fr)_420px]">
+          <div className="grid gap-4 py-6 md:grid-cols-3">
+            <Metric label="Stored signals" value={String(updates.length)} />
+            <Metric label="High-priority items" value={String(highThreatCount)} />
+            <Metric label="Categories tracked" value={String(categoriesTracked)} detail={latestDate ? `Latest: ${latestDate}` : undefined} />
+          </div>
+
+          <div className="grid gap-6 pb-6 xl:grid-cols-[minmax(0,1.25fr)_420px]">
             <div className="space-y-6">
-              <section className="border border-line bg-white">
+              <section className="rounded-lg border border-line bg-white shadow-soft">
                 <div className="flex items-center justify-between border-b border-line px-5 py-4">
-                  <h2 className="font-semibold">Competitor updates</h2>
-                  <span className="text-sm text-muted">{updates.length} stored</span>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Signal register</p>
+                    <h2 className="mt-1 font-semibold">Competitor updates</h2>
+                  </div>
+                  <span className="rounded-md bg-panel px-2.5 py-1 text-xs font-semibold text-muted">
+                    {updates.length} stored
+                  </span>
                 </div>
                 <div className="divide-y divide-line">
                   {updates.map((update) => (
@@ -228,8 +296,11 @@ export default function DashboardClient() {
               </section>
 
               {weeklyBrief && (
-                <section className="border border-line bg-white p-5">
-                  <h2 className="text-lg font-semibold">Weekly executive brief</h2>
+                <section className="rounded-lg border border-line bg-white p-5 shadow-soft">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                    Generated output
+                  </p>
+                  <h2 className="mt-1 text-lg font-semibold">Weekly executive brief</h2>
                   <div className="mt-5 grid gap-5 md:grid-cols-2">
                     <BriefList title="Top 3 developments" items={weeklyBrief.top_3_developments} />
                     <BriefList title="Risks" items={weeklyBrief.risks} />
@@ -241,8 +312,9 @@ export default function DashboardClient() {
             </div>
 
             <div className="space-y-6">
-              <section className="border border-line bg-white p-5">
-                <h2 className="font-semibold">Add competitor update</h2>
+              <section className="rounded-lg border border-line bg-white p-5 shadow-soft">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Input</p>
+                <h2 className="mt-1 font-semibold">Add competitor update</h2>
                 <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
                   <Field
                     label="Company"
@@ -295,10 +367,11 @@ export default function DashboardClient() {
               </section>
 
               {selectedUpdate && (
-                <section className="border border-line bg-white p-5">
+                <section className="rounded-lg border border-line bg-white p-5 shadow-soft">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <h2 className="font-semibold">Analyzed result</h2>
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Decision-ready insight</p>
+                      <h2 className="mt-1 font-semibold">Analyzed result</h2>
                       <p className="mt-1 text-sm text-muted">{selectedUpdate.company}</p>
                     </div>
                     <span className={`rounded-md px-2.5 py-1 text-xs font-semibold ${threatStyles[selectedUpdate.analysis.threat_level]}`}>
@@ -357,6 +430,18 @@ function Field({
   );
 }
 
+function Metric({ label, value, detail }: { label: string; value: string; detail?: string }) {
+  return (
+    <div className="rounded-lg border border-line bg-white p-4">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{label}</p>
+      <div className="mt-3 flex items-end justify-between gap-3">
+        <p className="text-3xl font-semibold tracking-tight text-ink">{value}</p>
+        {detail && <p className="pb-1 text-xs text-muted">{detail}</p>}
+      </div>
+    </div>
+  );
+}
+
 function Insight({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -368,11 +453,11 @@ function Insight({ label, value }: { label: string; value: string }) {
 
 function BriefList({ title, items }: { title: string; items: string[] }) {
   return (
-    <div>
+    <div className="rounded-md bg-panel p-4">
       <h3 className="text-sm font-semibold">{title}</h3>
       <ul className="mt-3 space-y-2 text-sm leading-6 text-muted">
         {items.map((item) => (
-          <li key={item} className="border-l border-line pl-3">
+          <li key={item} className="border-l border-teal/30 pl-3">
             {item}
           </li>
         ))}

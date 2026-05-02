@@ -1,10 +1,10 @@
 import type { AnalysisResult, CompetitorUpdate, ThreatLevel, WeeklyBrief } from "@/lib/types";
 
 const CATEGORY_KEYWORDS: Array<{ category: string; keywords: string[] }> = [
-  { category: "Product launch", keywords: ["launch", "released", "feature", "beta", "product"] },
+  { category: "Product and roadmap", keywords: ["launch", "released", "feature", "beta", "product", "model", "agent"] },
   { category: "Pricing and packaging", keywords: ["price", "pricing", "discount", "bundle", "subscription"] },
-  { category: "Partnership", keywords: ["partner", "integration", "alliance", "reseller", "marketplace"] },
-  { category: "Go-to-market", keywords: ["campaign", "sales", "channel", "customer", "region"] },
+  { category: "Distribution and partnerships", keywords: ["partner", "integration", "alliance", "reseller", "marketplace", "embedded"] },
+  { category: "Go-to-market", keywords: ["campaign", "sales", "channel", "customer", "region", "enterprise", "team"] },
   { category: "Funding and M&A", keywords: ["funding", "acquired", "acquisition", "merger", "investment"] }
 ];
 
@@ -41,21 +41,31 @@ export function fallbackAnalyze(rawUpdateText: string): AnalysisResult {
   const category = categoryFor(rawUpdateText);
   const threatLevel = threatFor(rawUpdateText);
   const summary = sentenceFrom(rawUpdateText);
+  const implicationByThreat: Record<ThreatLevel, string> = {
+    high:
+      "This should be treated as an executive watch item because it could reshape buyer expectations, sales objections, or roadmap urgency in the next planning cycle.",
+    medium:
+      "This is a meaningful market signal that deserves monitoring for adoption proof, customer pull, and positioning changes before it becomes a larger competitive issue.",
+    low:
+      "This is useful context for the market map, but it does not yet indicate immediate pressure on positioning, pipeline, or product priorities."
+  };
+  const followUpByThreat: Record<ThreatLevel, string> = {
+    high:
+      "Prepare a short cross-functional readout for product marketing, sales, and strategy; validate customer exposure and decide whether messaging needs to change.",
+    medium:
+      "Track follow-on proof points, customer references, partner activity, and pricing language before escalating to leadership.",
+    low:
+      "Log the signal, revisit it in the next weekly review, and look for repeated movement from the same competitor or segment."
+  };
 
   return {
     category,
     one_sentence_summary: summary || "A competitor update was captured for review.",
-    strategic_implication:
-      threatLevel === "high"
-        ? "This signal may affect positioning, sales objections, or near-term roadmap priorities."
-        : "This signal should be monitored for evidence of customer traction or repeatable market impact.",
+    strategic_implication: implicationByThreat[threatLevel],
     threat_level: threatLevel,
-    recommended_follow_up:
-      threatLevel === "high"
-        ? "Ask sales, product marketing, and product leads to review customer exposure within the next week."
-        : "Track follow-on announcements, customer references, and pricing language before escalating.",
+    recommended_follow_up: followUpByThreat[threatLevel],
     why_it_matters:
-      "Business insights teams need to convert external market noise into concise implications that can guide decisions."
+      "The signal helps leadership separate isolated competitor activity from changes that may affect buyer expectations, category narratives, or internal priorities."
   };
 }
 
@@ -75,10 +85,12 @@ export function fallbackWeeklyBrief(updates: CompetitorUpdate[]): WeeklyBrief {
         ? highThreats.slice(0, 3).map((update) => `${update.company} may pressure the market through ${update.analysis.category.toLowerCase()}.`)
         : ["No high-threat signals are currently present in the saved update set."],
     opportunities:
-      sorted.slice(0, 3).map((update) => `Use ${update.company}'s signal to sharpen messaging around customer pain points.`),
+      sorted.length > 0
+        ? sorted.slice(0, 3).map((update) => `Use ${update.company}'s signal to sharpen messaging, objection handling, or roadmap discovery around ${update.analysis.category.toLowerCase()}.`)
+        : ["Add competitor updates to identify positioning gaps, partnership openings, or customer education opportunities."],
     recommended_actions:
       mediumOrHigh.length > 0
-        ? mediumOrHigh.slice(0, 3).map((update) => update.analysis.recommended_follow_up)
+        ? mediumOrHigh.slice(0, 3).map((update) => `${update.company}: ${update.analysis.recommended_follow_up}`)
         : ["Keep monitoring competitor channels and refresh the brief after adding new updates."]
   };
 }

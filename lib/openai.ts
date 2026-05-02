@@ -110,9 +110,10 @@ async function createStructuredResponse<T>(input: string, schemaName: string, sc
 export async function analyzeWithOpenAI(rawUpdateText: string): Promise<AnalysisResult | null> {
   return createStructuredResponse<AnalysisResult>(
     [
-      "You are a concise competitive intelligence analyst for a Business Insights team.",
+      "You are a senior competitive intelligence analyst writing for a Business Insights leadership audience.",
       "Analyze the competitor update as structured JSON only.",
-      "Prioritize practical implications, market relevance, and follow-up work.",
+      "Use executive-brief language: concise, specific, practical, and tied to buyer behavior, positioning, market risk, or internal follow-up.",
+      "Avoid generic phrases. Make the strategic implication and why_it_matters useful to product marketing, strategy, and sales leadership.",
       "",
       `Raw update text: ${rawUpdateText}`
     ].join("\n"),
@@ -124,9 +125,9 @@ export async function analyzeWithOpenAI(rawUpdateText: string): Promise<Analysis
 export async function weeklyBriefWithOpenAI(updates: CompetitorUpdate[]): Promise<WeeklyBrief | null> {
   return createStructuredResponse<WeeklyBrief>(
     [
-      "You are preparing a weekly executive competitive intelligence brief.",
+      "You are preparing a weekly executive competitive intelligence brief for a Business Insights team.",
       "Use the saved competitor updates to create concise executive-ready JSON.",
-      "Return exactly three top developments when possible.",
+      "Return exactly three top developments when possible. Make risks, opportunities, and recommended actions specific enough for an internal strategy meeting.",
       "",
       JSON.stringify(updates, null, 2)
     ].join("\n"),
